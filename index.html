@@ -6,70 +6,77 @@
 <title>Tiempo de tele</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, for kids on the couch, with the pride of the home stadium
-   IDEA the painted facade: navy and white blocks, stepped diamonds, pixel arches
-   PICTURE one big navy ring framed by bands of geometric facade pattern
-   COLOUR white ground, deep navy #14245a, soft blue track, red only when time runs out
-   TYPE Big Shoulders Display (tall, blocky) + Barlow
-   LAYOUT pattern band top and bottom, title, ring centred, usage bar under it */
-:root{--bg:#ffffff;--navy:#14245a;--track:#dfe5f5;--soft:#5d6a94;--ok:#14245a;--mid:#3a62d8;--low:#e2312f}
+/* VOICE everyday, for kids on the couch, with the feel of the club's yearly agenda
+   IDEA a royal-blue agenda cover: tonal art deco pattern, silver stepped frame, one warm accent word
+   COLOUR royal navy ground #1d2a7a, silver #c9cfe0 lines, white type, coral-red #e8553e as the single accent
+   TYPE Archivo Black (heavy, uppercase) + Barlow
+   LAYOUT stepped frame inset from the edges, title on top, ring centred, usage bar under it */
+:root{--bg:#1d2a7a;--deep:#141d5c;--silver:#c9cfe0;--white:#ffffff;--soft:#aab4dc;--track:rgba(255,255,255,.13);--ok:#ffffff;--mid:#9fb4ff;--low:#e8553e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--navy);font-family:Barlow,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto auto}
-.band{height:11vmin;background:var(--navy)}
-.band svg{display:block;width:100%;height:100%}
-header{padding:2.4vmin 6vmin 0;text-align:center}
-h1{margin:0;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:7.5vmin;line-height:1;text-transform:uppercase;letter-spacing:.02em}
-#sub{margin:.6vmin 0 0;font-size:3.4vmin;font-weight:700;color:var(--soft)}
+body{background:radial-gradient(ellipse at 50% 45%,#2a3a96 0%,var(--bg) 55%,var(--deep) 100%);color:var(--white);font-family:Barlow,system-ui,sans-serif;overflow:hidden}
+.trama{position:fixed;inset:0;width:100%;height:100%;opacity:.065}
+#marco{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#marco path{fill:none;stroke:var(--silver);stroke-width:3;transition:stroke .6s}
+#marco path.fino{stroke-width:1;opacity:.45}
+.page{position:relative;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:7vmin 9vmin 6vmin}
+header{text-align:center}
+h1{margin:0;font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:6.4vmin;line-height:1;text-transform:uppercase;letter-spacing:.01em}
+h1 b{font-weight:400;color:var(--low)}
+#sub{margin:1vmin 0 0;font-size:3.3vmin;font-weight:600;color:var(--soft)}
 .ringbox{position:relative;display:grid;place-items:center}
-.ringbox>svg{width:min(52vmin,86vw);height:min(52vmin,86vw);display:block}
-.track{fill:none;stroke:var(--track);stroke-width:30}
-.arc{fill:none;stroke:var(--ok);stroke-width:30;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s ease,stroke .6s}
-.tick{fill:var(--bg)}
+.ringbox>svg{width:min(48vmin,80vw);height:min(48vmin,80vw);display:block}
+.track{fill:none;stroke:var(--track);stroke-width:26}
+.arc{fill:none;stroke:var(--ok);stroke-width:26;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s ease,stroke .6s}
 .centre{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-#num{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:20vmin;font-weight:900;line-height:.85;font-variant-numeric:tabular-nums}
-#unit{font-size:4vmin;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-top:.8vmin}
-.foot{display:grid;gap:1.4vmin;justify-items:center;padding:1vmin 6vmin 2.4vmin}
-.bar{width:min(78vmin,90vw);height:2.6vmin;background:var(--track);overflow:hidden;display:flex}
-.fill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--navy) 0 2.6vmin,#2c3f80 2.6vmin 5.2vmin);transition:width 1.2s ease}
-#used{font-size:3.6vmin;font-weight:700}
-#upd{font-size:2.5vmin;color:var(--soft)}
-body.off #num{font-size:13vmin;color:var(--low)}
-body.off pattern [fill="#14245a"]{fill:var(--low)}
-@media(prefers-reduced-motion:reduce){.arc,.fill{transition:none}}
+#num{font-family:"Archivo Black",Impact,sans-serif;font-size:17vmin;line-height:.9;font-variant-numeric:tabular-nums}
+#unit{font-size:3.6vmin;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.12em;margin-top:1vmin}
+.foot{display:grid;gap:1.3vmin;justify-items:center}
+.bar{width:min(70vmin,86vw);height:1.6vmin;background:var(--track);overflow:hidden}
+.fill{height:100%;width:0;background:var(--silver);transition:width 1.2s ease}
+#used{font-size:3.4vmin;font-weight:700}
+#used .tag{background:var(--low);padding:0 .5em;font-weight:700}
+#upd{font-size:2.4vmin;color:var(--soft)}
+body.off #num{font-size:12vmin;color:var(--low)}
+body.off #marco path{stroke:var(--low)}
+@media(prefers-reduced-motion:reduce){.arc,.fill,#marco path{transition:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<!-- Trama art deco en tono sobre tono, como la tapa de la agenda -->
+<svg class="trama" aria-hidden="true">
 <defs>
-<!-- Diamantes escalonados, como los de la fachada -->
-<pattern id="rombos" width="96" height="96" patternUnits="userSpaceOnUse">
-<rect width="96" height="96" fill="#fff"/>
-<path fill="#14245a" d="M40 8h16v8h8v8h8v8h8v16h-8v8h-8v8h-8v8H40v-8h-8v-8h-8v-8h-8V32h8v-8h8v-8h8z"/>
-<path fill="#fff" d="M44 28h8v8h8v8h8v8h-8v8h-8v8h-8v-8h-8v-8h-8v-8h8v-8h8z"/>
-<rect x="44" y="44" width="8" height="8" fill="#14245a"/>
-<rect x="0" y="0" width="8" height="8" fill="#14245a"/><rect x="88" y="88" width="8" height="8" fill="#14245a"/>
-<rect x="88" y="0" width="8" height="8" fill="#14245a"/><rect x="0" y="88" width="8" height="8" fill="#14245a"/>
-</pattern>
-<!-- Arcos de pixeles, como la parte derecha de la fachada -->
-<pattern id="arcos" width="80" height="80" patternUnits="userSpaceOnUse">
-<rect width="80" height="80" fill="#fff"/>
-<path fill="#14245a" d="M0 80V40h8v-8h8v-8h8v-8h32v8h8v8h8v8h8v40h-16V48h-8v-8h-8v-8H40v8h-8v8h-8v32z"/>
+<pattern id="deco" width="120" height="120" patternUnits="userSpaceOnUse">
+<g fill="none" stroke="#fff" stroke-width="4">
+<path d="M60 10h10v10h10v10h10v10h10v40h-10v10H80v10H70v10H50v-10H40v-10H30V80H20V40h10V30h10V20h10V10z"/>
+<path d="M60 38h6v6h6v6h6v20h-6v6h-6v6h-12v-6h-6v-6h-6V50h6v-6h6v-6z"/>
+<path d="M0 0h14v14H0zM106 0h14v14h-14zM0 106h14v14H0zM106 106h14v14h-14z"/>
+</g>
 </pattern>
 </defs>
+<rect width="100%" height="100%" fill="url(#deco)"/>
 </svg>
-<div class="band"><svg preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#rombos)"/></svg></div>
+<svg id="marco" aria-hidden="true"><path id="m1"/><path id="m2" class="fino"/></svg>
+<div class="page">
 <header>
-<h1 id="title">Tiempo de tele</h1>
+<h1>Tiempo de <b>tele</b></h1>
 <p id="sub">Cargando…</p>
 </header>
 <main class="ringbox">
 <svg viewBox="0 0 300 300" aria-hidden="true">
+<defs>
+<!-- Cortes que parten el anillo en bloques -->
+<mask id="cortes" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
+<rect width="300" height="300" fill="#fff"/>
+<g id="ticks"></g>
+</mask>
+</defs>
+<g mask="url(#cortes)">
 <circle class="track" cx="150" cy="150" r="128"/>
 <circle class="arc" id="arc" cx="150" cy="150" r="128"/>
-<g id="ticks"></g>
+</g>
 </svg>
 <div class="centre"><div id="num">–</div><div id="unit">minutos</div></div>
 </main>
@@ -78,7 +85,7 @@ body.off pattern [fill="#14245a"]{fill:var(--low)}
 <div id="used"></div>
 <div id="upd"></div>
 </footer>
-<div class="band"><svg preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#arcos)"/></svg></div>
+</div>
 <script>
 {
 // Tema de estado que publica el MikroTik (tv-publicar)
@@ -95,10 +102,26 @@ let lastTime = 0;
 {
   let g = "";
   for (let k = 0; k < 36; k++) {
-    g += '<rect class="tick" x="147" y="4" width="6" height="34" transform="rotate(' + (k * 10) + ' 150 150)"/>';
+    g += '<rect fill="#000" x="147" y="4" width="6" height="34" transform="rotate(' + (k * 10) + ' 150 150)"/>';
   }
   $("ticks").innerHTML = g;
 }
+
+// Marco plateado con esquinas escalonadas, como la tapa de la agenda
+function marco() {
+  const w = innerWidth, h = innerHeight, v = Math.min(w, h);
+  const path = (i, d) => {
+    const a = i, b = i, c = w - i, e = h - i;
+    return "M" + (a + 2*d) + " " + b + "H" + (c - 2*d) + "v" + d + "h" + d + "v" + d + "h" + d +
+      "V" + (e - 2*d) + "h" + (-d) + "v" + d + "h" + (-d) + "v" + d +
+      "H" + (a + 2*d) + "v" + (-d) + "h" + (-d) + "v" + (-d) + "h" + (-d) +
+      "V" + (b + 2*d) + "h" + d + "v" + (-d) + "h" + d + "z";
+  };
+  $("m1").setAttribute("d", path(v * 0.035, v * 0.03));
+  $("m2").setAttribute("d", path(v * 0.05, v * 0.026));
+}
+marco();
+addEventListener("resize", marco);
 
 function color(q, lim) {
   if (q <= 10) return "var(--low)";
