@@ -104,10 +104,29 @@ function ago() {
   $("upd").textContent = "Actualizado " + (mins < 1 ? "recién" : "hace " + mins + " min") + " (" + hora + ")";
 }
 
+// Sin conexion: lo mas probable es que la TV este cortada.
+// En vez de dejar el ultimo numero, mostrar la pantalla de pausa.
+let fails = 0;
+function offline() {
+  fails++;
+  if (fails < 2) { $("upd").textContent = "Sin conexión. Reintentando…"; return; }
+  document.body.classList.add("off");
+  arc.style.strokeDashoffset = C;
+  arc.style.stroke = "var(--low)";
+  $("num").textContent = "Pausa";
+  $("unit").textContent = "sin conexión";
+  $("sub").textContent = "Puede que se haya terminado el tiempo";
+  $("upd").textContent = "Reintentando cada 30 segundos…";
+}
+
 function load() {
   const x = new XMLHttpRequest();
   x.open("GET", URL_ + "&_=" + Date.now());
+  x.timeout = 15000;
+  x.ontimeout = offline;
   x.onload = () => {
+    if (x.status !== 200) { offline(); return; }
+    fails = 0;
     const lines = x.responseText.split("\n").filter(l => l.trim());
     let last = null;
     for (const l of lines) {
@@ -116,7 +135,7 @@ function load() {
     if (last) show(last.message || "", last.time);
     else { $("sub").textContent = "Todavía no hay datos de hoy"; $("upd").textContent = ""; }
   };
-  x.onerror = () => { $("upd").textContent = "Sin conexión. Reintentando…"; };
+  x.onerror = offline;
   x.send();
 }
 
