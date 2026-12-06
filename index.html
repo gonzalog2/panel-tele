@@ -66,17 +66,8 @@ body.off #marco path{stroke:var(--low)}
 </header>
 <main class="ringbox">
 <svg viewBox="0 0 300 300" aria-hidden="true">
-<defs>
-<!-- Cortes que parten el anillo en bloques -->
-<mask id="cortes" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
-<rect width="300" height="300" fill="#fff"/>
-<g id="ticks"></g>
-</mask>
-</defs>
-<g mask="url(#cortes)">
 <circle class="track" cx="150" cy="150" r="128"/>
 <circle class="arc" id="arc" cx="150" cy="150" r="128"/>
-</g>
 </svg>
 <div class="centre"><div id="num">–</div><div id="unit">minutos</div></div>
 </main>
@@ -97,15 +88,6 @@ const arc = $("arc");
 arc.style.strokeDasharray = C;
 arc.style.strokeDashoffset = C;
 let lastTime = 0;
-
-// Cortes blancos sobre el anillo: lo parten en bloques, como la fachada
-{
-  let g = "";
-  for (let k = 0; k < 36; k++) {
-    g += '<rect fill="#000" x="147" y="4" width="6" height="34" transform="rotate(' + (k * 10) + ' 150 150)"/>';
-  }
-  $("ticks").innerHTML = g;
-}
 
 // Marco plateado con esquinas escalonadas, como la tapa de la agenda
 function marco() {
