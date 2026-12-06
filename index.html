@@ -6,46 +6,70 @@
 <title>Tiempo de tele</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, for kids on the couch: friendly, huge, readable from 3 m
-   IDEA a fuel gauge / battery for screen time that drains as they watch
-   PICTURE one giant ring that empties, minutes left in its centre
-   COLOUR deep plum night ground; mint when plenty, sun yellow when low, coral when almost out
-   TYPE Baloo 2 (rounded, kid-friendly) for everything
-   LAYOUT ring centred and dominant; one line above, usage bar and update time below */
-:root{--bg:#1d1238;--bg2:#2a1b52;--ink:#fff8ee;--soft:#b9acd9;--track:#3a2a6b;--ok:#3ee0a0;--mid:#ffc93c;--low:#ff6b6b}
+/* VOICE everyday, for kids on the couch, with the pride of the home stadium
+   IDEA the painted facade: navy and white blocks, stepped diamonds, pixel arches
+   PICTURE one big navy ring framed by bands of geometric facade pattern
+   COLOUR white ground, deep navy #14245a, soft blue track, red only when time runs out
+   TYPE Big Shoulders Display (tall, blocky) + Barlow
+   LAYOUT pattern band top and bottom, title, ring centred, usage bar under it */
+:root{--bg:#ffffff;--navy:#14245a;--track:#dfe5f5;--soft:#5d6a94;--ok:#14245a;--mid:#3a62d8;--low:#e2312f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(120% 90% at 50% 10%,var(--bg2),var(--bg) 70%);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:4vmin 6vmin}
-h1{margin:0;font-size:6vmin;font-weight:800;line-height:1.05;text-align:center;letter-spacing:-.01em}
-#sub{margin:.4vmin 0 0;text-align:center;font-size:3.4vmin;color:var(--soft);font-weight:600}
+body{background:var(--bg);color:var(--navy);font-family:Barlow,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto auto}
+.band{height:11vmin;background:var(--navy)}
+.band svg{display:block;width:100%;height:100%}
+header{padding:2.4vmin 6vmin 0;text-align:center}
+h1{margin:0;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:7.5vmin;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+#sub{margin:.6vmin 0 0;font-size:3.4vmin;font-weight:700;color:var(--soft)}
 .ringbox{position:relative;display:grid;place-items:center}
-svg{width:min(62vmin,90vw);height:min(62vmin,90vw);display:block}
-.track{fill:none;stroke:var(--track);stroke-width:26}
-.arc{fill:none;stroke:var(--ok);stroke-width:26;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s ease,stroke .6s}
+.ringbox>svg{width:min(52vmin,86vw);height:min(52vmin,86vw);display:block}
+.track{fill:none;stroke:var(--track);stroke-width:30}
+.arc{fill:none;stroke:var(--ok);stroke-width:30;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s ease,stroke .6s}
+.tick{fill:var(--bg)}
 .centre{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-#num{font-size:22vmin;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
-#unit{font-size:5vmin;font-weight:600;color:var(--soft);margin-top:.5vmin}
-.foot{display:grid;gap:1.6vmin;justify-items:center}
-.bar{width:min(80vmin,90vw);height:2.6vmin;border-radius:99px;background:var(--track);overflow:hidden}
-.fill{height:100%;width:0;background:var(--soft);border-radius:99px;transition:width 1.2s ease}
-#used{font-size:3.6vmin;font-weight:600}
-#upd{font-size:2.6vmin;color:var(--soft)}
-body.off .arc{stroke:var(--low)}
-body.off #num{font-size:12vmin;color:var(--low)}
+#num{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:20vmin;font-weight:900;line-height:.85;font-variant-numeric:tabular-nums}
+#unit{font-size:4vmin;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-top:.8vmin}
+.foot{display:grid;gap:1.4vmin;justify-items:center;padding:1vmin 6vmin 2.4vmin}
+.bar{width:min(78vmin,90vw);height:2.6vmin;background:var(--track);overflow:hidden;display:flex}
+.fill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--navy) 0 2.6vmin,#2c3f80 2.6vmin 5.2vmin);transition:width 1.2s ease}
+#used{font-size:3.6vmin;font-weight:700}
+#upd{font-size:2.5vmin;color:var(--soft)}
+body.off #num{font-size:13vmin;color:var(--low)}
+body.off pattern [fill="#14245a"]{fill:var(--low)}
 @media(prefers-reduced-motion:reduce){.arc,.fill{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<!-- Diamantes escalonados, como los de la fachada -->
+<pattern id="rombos" width="96" height="96" patternUnits="userSpaceOnUse">
+<rect width="96" height="96" fill="#fff"/>
+<path fill="#14245a" d="M40 8h16v8h8v8h8v8h8v16h-8v8h-8v8h-8v8H40v-8h-8v-8h-8v-8h-8V32h8v-8h8v-8h8z"/>
+<path fill="#fff" d="M44 28h8v8h8v8h8v8h-8v8h-8v8h-8v-8h-8v-8h-8v-8h8v-8h8z"/>
+<rect x="44" y="44" width="8" height="8" fill="#14245a"/>
+<rect x="0" y="0" width="8" height="8" fill="#14245a"/><rect x="88" y="88" width="8" height="8" fill="#14245a"/>
+<rect x="88" y="0" width="8" height="8" fill="#14245a"/><rect x="0" y="88" width="8" height="8" fill="#14245a"/>
+</pattern>
+<!-- Arcos de pixeles, como la parte derecha de la fachada -->
+<pattern id="arcos" width="80" height="80" patternUnits="userSpaceOnUse">
+<rect width="80" height="80" fill="#fff"/>
+<path fill="#14245a" d="M0 80V40h8v-8h8v-8h8v-8h32v8h8v8h8v8h8v40h-16V48h-8v-8h-8v-8H40v8h-8v8h-8v32z"/>
+</pattern>
+</defs>
+</svg>
+<div class="band"><svg preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#rombos)"/></svg></div>
 <header>
 <h1 id="title">Tiempo de tele</h1>
 <p id="sub">Cargando…</p>
 </header>
 <main class="ringbox">
 <svg viewBox="0 0 300 300" aria-hidden="true">
-<circle class="track" cx="150" cy="150" r="130"/>
-<circle class="arc" id="arc" cx="150" cy="150" r="130"/>
+<circle class="track" cx="150" cy="150" r="128"/>
+<circle class="arc" id="arc" cx="150" cy="150" r="128"/>
+<g id="ticks"></g>
 </svg>
 <div class="centre"><div id="num">–</div><div id="unit">minutos</div></div>
 </main>
@@ -54,17 +78,27 @@ body.off #num{font-size:12vmin;color:var(--low)}
 <div id="used"></div>
 <div id="upd"></div>
 </footer>
+<div class="band"><svg preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#arcos)"/></svg></div>
 <script>
 {
 // Tema de estado que publica el MikroTik (tv-publicar)
 const TEMA = "tv-casa-2s62vmqcbo-estado";
 const URL_ = "https://ntfy.sh/" + TEMA + "/json?poll=1&since=24h";
-const C = 2 * Math.PI * 130;
+const C = 2 * Math.PI * 128;
 const $ = id => document.getElementById(id);
 const arc = $("arc");
 arc.style.strokeDasharray = C;
 arc.style.strokeDashoffset = C;
 let lastTime = 0;
+
+// Cortes blancos sobre el anillo: lo parten en bloques, como la fachada
+{
+  let g = "";
+  for (let k = 0; k < 36; k++) {
+    g += '<rect class="tick" x="147" y="4" width="6" height="34" transform="rotate(' + (k * 10) + ' 150 150)"/>';
+  }
+  $("ticks").innerHTML = g;
+}
 
 function color(q, lim) {
   if (q <= 10) return "var(--low)";
