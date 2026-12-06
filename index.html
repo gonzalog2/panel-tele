@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiempo de tele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for kids on the couch: friendly, huge, readable from 3 m
+   IDEA a fuel gauge / battery for screen time that drains as they watch
+   PICTURE one giant ring that empties, minutes left in its centre
+   COLOUR deep plum night ground; mint when plenty, sun yellow when low, coral when almost out
+   TYPE Baloo 2 (rounded, kid-friendly) for everything
+   LAYOUT ring centred and dominant; one line above, usage bar and update time below */
+:root{--bg:#1d1238;--bg2:#2a1b52;--ink:#fff8ee;--soft:#b9acd9;--track:#3a2a6b;--ok:#3ee0a0;--mid:#ffc93c;--low:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 10%,var(--bg2),var(--bg) 70%);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:4vmin 6vmin}
+h1{margin:0;font-size:6vmin;font-weight:800;line-height:1.05;text-align:center;letter-spacing:-.01em}
+#sub{margin:.4vmin 0 0;text-align:center;font-size:3.4vmin;color:var(--soft);font-weight:600}
+.ringbox{position:relative;display:grid;place-items:center}
+svg{width:min(62vmin,90vw);height:min(62vmin,90vw);display:block}
+.track{fill:none;stroke:var(--track);stroke-width:26}
+.arc{fill:none;stroke:var(--ok);stroke-width:26;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s ease,stroke .6s}
+.centre{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#num{font-size:22vmin;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+#unit{font-size:5vmin;font-weight:600;color:var(--soft);margin-top:.5vmin}
+.foot{display:grid;gap:1.6vmin;justify-items:center}
+.bar{width:min(80vmin,90vw);height:2.6vmin;border-radius:99px;background:var(--track);overflow:hidden}
+.fill{height:100%;width:0;background:var(--soft);border-radius:99px;transition:width 1.2s ease}
+#used{font-size:3.6vmin;font-weight:600}
+#upd{font-size:2.6vmin;color:var(--soft)}
+body.off .arc{stroke:var(--low)}
+body.off #num{font-size:12vmin;color:var(--low)}
+@media(prefers-reduced-motion:reduce){.arc,.fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="title">Tiempo de tele</h1>
+<p id="sub">Cargando…</p>
+</header>
+<main class="ringbox">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<circle class="track" cx="150" cy="150" r="130"/>
+<circle class="arc" id="arc" cx="150" cy="150" r="130"/>
+</svg>
+<div class="centre"><div id="num">–</div><div id="unit">minutos</div></div>
+</main>
+<footer class="foot">
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div id="used"></div>
+<div id="upd"></div>
+</footer>
+<script>
+{
+// Tema de estado que publica el MikroTik (tv-publicar)
+const TEMA = "tv-casa-2s62vmqcbo-estado";
+const URL_ = "https://ntfy.sh/" + TEMA + "/json?poll=1&since=24h";
+const C = 2 * Math.PI * 130;
+const $ = id => document.getElementById(id);
+const arc = $("arc");
+arc.style.strokeDasharray = C;
+arc.style.strokeDashoffset = C;
+let lastTime = 0;
+
+function color(q, lim) {
+  if (q <= 10) return "var(--low)";
+  if (q <= 30 || q / lim < 0.2) return "var(--mid)";
+  return "var(--ok)";
+}
+
+function show(msg, t) {
+  lastTime = t;
+  let m = /Quedan (\d+) min de tele \(usados (\d+) de (\d+)\)/.exec(msg);
+  let off = false, q, u, lim;
+  if (m) { q = +m[1]; u = +m[2]; lim = +m[3]; }
+  else {
+    m = /Sin tele por ahora\. Usados (\d+) de (\d+)/.exec(msg);
+    if (!m) return;
+    off = true; u = +m[1]; lim = +m[2]; q = Math.max(0, lim - u);
+  }
+  document.body.classList.toggle("off", off);
+  const frac = lim > 0 ? Math.min(1, Math.max(0, q / lim)) : 0;
+  arc.style.strokeDashoffset = off ? C : C * (1 - frac);
+  arc.style.stroke = off ? "var(--low)" : color(q, lim);
+  $("num").textContent = off ? "Pausa" : String(q);
+  $("unit").textContent = off ? "sin tele por ahora" : (q === 1 ? "minuto" : "minutos");
+  $("sub").textContent = off ? "Se terminó el tiempo de hoy"
+    : q <= 10 ? "¡Ya casi se termina!"
+    : "Les quedan hoy";
+  $("fill").style.width = (lim > 0 ? Math.min(100, u / lim * 100) : 0) + "%";
+  $("used").textContent = "Usaron " + u + " de " + lim + " minutos";
+  ago();
+}
+
+function ago() {
+  if (!lastTime) return;
+  const mins = Math.floor((Date.now() / 1000 - lastTime) / 60);
+  const hh = new Date(lastTime * 1000);
+  const hora = String(hh.getHours()).padStart(2, "0") + ":" + String(hh.getMinutes()).padStart(2, "0");
+  $("upd").textContent = "Actualizado " + (mins < 1 ? "recién" : "hace " + mins + " min") + " (" + hora + ")";
+}
+
+function load() {
+  const x = new XMLHttpRequest();
+  x.open("GET", URL_ + "&_=" + Date.now());
+  x.onload = () => {
+    const lines = x.responseText.split("\n").filter(l => l.trim());
+    let last = null;
+    for (const l of lines) {
+      try { const o = JSON.parse(l); if (o.event === "message" && (!last || o.time >= last.time)) last = o; } catch (e) {}
+    }
+    if (last) show(last.message || "", last.time);
+    else { $("sub").textContent = "Todavía no hay datos de hoy"; $("upd").textContent = ""; }
+  };
+  x.onerror = () => { $("upd").textContent = "Sin conexión. Reintentando…"; };
+  x.send();
+}
+
+load();
+setInterval(load, 30000);
+setInterval(ago, 15000);
+}
+</script>
+</body>
+</html>
