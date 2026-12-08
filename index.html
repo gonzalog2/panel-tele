@@ -40,6 +40,7 @@ h1 b{font-weight:400;color:var(--low)}
 #used .tag{background:var(--low);padding:0 .5em;font-weight:700}
 #upd{font-size:2.4vmin;color:var(--soft)}
 body.off #num{font-size:12vmin;color:var(--low)}
+body.libre #num{font-size:14vmin}
 body.off #marco path{stroke:var(--low)}
 @media(prefers-reduced-motion:reduce){.arc,.fill,#marco path{transition:none}}
 </style>
@@ -111,8 +112,32 @@ function color(q, lim) {
   return "var(--ok)";
 }
 
+// Modo libre: lo usan los grandes, no se descuentan minutos.
+// El router publica cada 15 min; aca se descuenta solo el tiempo que paso.
+let libreFin = 0;
+function libre(n, u, lim, t) {
+  libreFin = t + n * 60;
+  document.body.classList.remove("off");
+  document.body.classList.add("libre");
+  arc.style.strokeDashoffset = 0;
+  arc.style.stroke = "var(--silver)";
+  $("num").textContent = "Libre";
+  $("fill").style.width = (lim > 0 ? Math.min(100, u / lim * 100) : 0) + "%";
+  $("used").textContent = "Usaron " + u + " de " + lim + " minutos";
+  libreTick();
+}
+function libreTick() {
+  if (!document.body.classList.contains("libre")) return;
+  const r = Math.max(0, Math.ceil((libreFin - Date.now() / 1000) / 60));
+  $("sub").textContent = "Modo libre: no se descuentan minutos";
+  $("unit").textContent = r > 0 ? "por " + (r >= 60 ? Math.floor(r / 60) + " h " + (r % 60) + " min" : r + " min") : "terminando…";
+}
+
 function show(msg, t) {
   lastTime = t;
+  const ml = /Modo libre por (\d+) min \(usados (\d+) de (\d+)\)/.exec(msg);
+  if (ml) { libre(+ml[1], +ml[2], +ml[3], t); ago(); return; }
+  document.body.classList.remove("libre");
   let m = /Quedan (\d+) min de tele \(usados (\d+) de (\d+)\)/.exec(msg);
   let off = false, q, u, lim;
   if (m) { q = +m[1]; u = +m[2]; lim = +m[3]; }
@@ -149,6 +174,7 @@ let fails = 0;
 function offline() {
   fails++;
   if (fails < 2) { $("upd").textContent = "Sin conexión. Reintentando…"; return; }
+  document.body.classList.remove("libre");
   document.body.classList.add("off");
   arc.style.strokeDashoffset = C;
   arc.style.stroke = "var(--low)";
@@ -180,7 +206,7 @@ function load() {
 
 load();
 setInterval(load, 30000);
-setInterval(ago, 15000);
+setInterval(() => { ago(); libreTick(); }, 15000);
 }
 </script>
 </body>
